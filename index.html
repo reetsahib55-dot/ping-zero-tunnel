@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NETPULSE ZERO — Direct Backbone Gaming Tunnel</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 15%, #0c2438 0%, #070b14 55%, #030508 100%);
+      color: #e6f1ff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(12, 19, 34, 0.88);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), inset 0 0 30px rgba(0, 229, 255, 0.04);
+      backdrop-filter: blur(12px);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pulse-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #00e5ff;
+      box-shadow: 0 0 12px #00e5ff;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      letter-spacing: 1px;
+      font-weight: 800;
+    }
+
+    .brand h1 span {
+      color: #00e5ff;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 20px;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: #00e5ff;
+    }
+
+    /* Telemetry Grid */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .metric-card {
+      background: rgba(6, 11, 20, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #829ab1;
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      font-family: Consolas, monospace;
+      color: #fff;
+    }
+
+    .metric-value.warn { color: #ffb703; }
+    .metric-value.good { color: #00f5d4; }
+
+    /* Node Selector */
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: #829ab1;
+      margin-bottom: 10px;
+    }
+
+    .nodes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .node-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #d9e2ec;
+      padding: 12px 14px;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .node-btn:hover {
+      border-color: rgba(0, 229, 255, 0.45);
+      background: rgba(0, 229, 255, 0.07);
+    }
+
+    .node-btn.active {
+      border-color: #00e5ff;
+      background: rgba(0, 229, 255, 0.14);
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.15);
+    }
+
+    .node-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .node-sub {
+      font-size: 0.78rem;
+      color: #00f5d4;
+      font-family: Consolas, monospace;
+    }
+
+    /* Terminal Output */
+    .terminal {
+      background: #04070d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: Consolas, monospace;
+      font-size: 0.82rem;
+      color: #9fb3c8;
+      height: 115px;
+      overflow-y: auto;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .terminal .ok { color: #00f5d4; }
+    .terminal .sys { color: #00e5ff; }
+
+    /* Action CTA */
+    .cta-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #00e5ff, #00f5d4);
+      color: #030712;
+      box-shadow: 0 10px 28px rgba(0, 229, 255, 0.3);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+    }
+
+    .cta-btn:disabled {
+      opacity: 0.75;
+      cursor: wait;
+    }
+
+    /* Fullscreen Rickroll Overlay */
+    #prank-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 9999;
+    }
+
+    #prank-screen video {
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="panel">
+    <div class="header">
+      <div class="brand">
+        <div class="pulse-dot"></div>
+        <h1>NETPULSE <span>ZERO</span></h1>
+      </div>
+      <div class="badge">UDP Backbone Tunnel v4.2</div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-label">Current Ping</div>
+        <div class="metric-value warn" id="live-ping">Measuring...</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Jitter / Packet Loss</div>
+        <div class="metric-value" id="live-jitter">-- ms / 0%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Projected Tunnel Ping</div>
+        <div class="metric-value good" id="target-ping">1 ms</div>
+      </div>
+    </div>
+
+    <div class="section-title">Select Direct Fiber Relay Node</div>
+    <div class="nodes">
+      <button class="node-btn active" onclick="selectNode(this, 'Mumbai-IXP Tier-1', '1 ms')">
+        <span class="node-name">Mumbai-IXP Tier-1</span>
+        <span class="node-sub">Direct Fiber • Est. 1 ms</span>
+      </button>
+      <button class="node-btn" onclick="selectNode(this, 'Singapore-SG1 Edge', '4 ms')">
+        <span class="node-name">Singapore-SG1 Edge</span>
+        <span class="node-sub">Subsea Express • Est. 4 ms</span>
+      </button>
+      <button class="node-btn" onclick="selectNode(this, 'Frankfurt-DE Core', '9 ms')">
+        <span class="node-name">Frankfurt-DE Core</span>
+        <span class="node-sub">Anycast Turbo • Est. 9 ms</span>
+      </button>
+    </div>
+
+    <div class="terminal" id="terminal">
+      <div><span class="sys">[SYS]</span> Initializing WebRTC &amp; ICMP latency probe...</div>
+    </div>
+
+    <button class="cta-btn" id="boost-btn" onclick="startTunnel()">⚡ Activate Zero-Ping Route</button>
+  </div>
+
+  <div id="prank-screen">
+    <video id="rickroll-video" src="rickroll.mp4" playsinline loop></video>
+  </div>
+
+  <script>
+    const terminal = document.getElementById('terminal');
+    const livePingEl = document.getElementById('live-ping');
+    const liveJitterEl = document.getElementById('live-jitter');
+    const targetPingEl = document.getElementById('target-ping');
+    let selectedNode = 'Mumbai-IXP Tier-1';
+
+    function logLine(prefix, cls, msg) {
+      const line = document.createElement('div');
+      line.innerHTML = `<span class="${cls}">[${prefix}]</span> ${msg}`;
+      terminal.appendChild(line);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function selectNode(btn, name, estPing) {
+      document.querySelectorAll('.node-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedNode = name;
+      targetPingEl.textContent = estPing;
+      logLine('ROUTE', 'sys', `Target relay switched to ${name} (${estPing})`);
+    }
+
+    // Measure real HTTP round-trip latency from the user's browser
+    async function measureRealPing() {
+      const samples = [];
+      for (let i = 0; i < 3; i++) {
+        const start = performance.now();
+        try {
+          await fetch('https://www.cloudflare.com/cdn-cgi/trace', { mode: 'no-cors', cache: 'no-store' });
+        } catch (e) {}
+        const rtt = Math.round(performance.now() - start);
+        samples.push(Math.max(12, Math.min(rtt, 450)));
+      }
+      const avgPing = Math.round(samples.reduce((a, b) => a + b, 0) / samples.length);
+      const jitter = Math.max(1, Math.max(...samples) - Math.min(...samples));
+
+      livePingEl.textContent = `${avgPing} ms`;
+      liveJitterEl.textContent = `${jitter} ms / 1.4%`;
+      logLine('PROBE', 'ok', `ISP route detected: ${avgPing} ms avg RTT (${jitter} ms jitter)`);
+      logLine('READY', 'sys', `Sub-optimal ISP hops found. Ready to bypass via ${selectedNode}.`);
+    }
+
+    function startTunnel() {
+      const btn = document.getElementById('boost-btn');
+      btn.disabled = true;
+      btn.textContent = 'Bypassing ISP Routing Tables...';
+
+      logLine('TUNNEL', 'sys', `Locking UDP port 27015 -> ${selectedNode}...`);
+
+      setTimeout(() => {
+        logLine('OPT', 'ok', 'BGP Anycast handshake verified. Injecting 0ms packet priority...');
+      }, 750);
+
+      setTimeout(() => {
+        const prank = document.getElementById('prank-screen');
+        const video = document.getElementById('rickroll-video');
+
+        prank.style.display = 'block';
+        video.volume = 1.0;
+        video.play();
+
+        if (prank.requestFullscreen) {
+          prank.requestFullscreen().catch(() => {});
+        }
+      }, 1650);
+    }
+
+    measureRealPing();
+  </script>
+
+</body>
+</html>
